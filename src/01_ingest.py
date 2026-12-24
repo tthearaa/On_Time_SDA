@@ -1,15 +1,3 @@
-"""Batch ingest: the 9 Olist CSV files -> Parquet landing zone.
-
-Safe to re-run: the landing folder is rebuilt from scratch every time, so nothing is appended twice.
-
-Orders are split at 2018-07-01:
-    before that date = history, loaded as one batch file
-    from that date   = "new" orders, delivered as one small file per day (micro-batches)
-
-    python src/01_ingest.py                 new orders are replayed from the CSV file
-    python src/01_ingest.py --skip-stream   new orders are left for Kafka
-                                            (run kafka_producer.py, then kafka_consumer.py)
-"""
 import datetime as dt
 import json
 import pathlib
@@ -23,7 +11,6 @@ RAW, LAND, OUT = ROOT / "raw", ROOT / "landing", ROOT / "out"
 CUT = "2018-07-01"
 SKIP_STREAM = "--skip-stream" in sys.argv
 
-# table name -> the key column that must be present in its file
 KEY_COLUMN = {
     "orders": "order_id",
     "order_items": "order_id",

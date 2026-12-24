@@ -408,7 +408,7 @@ elif page == PAGES[7]:
 # ----------------------------------------------------------------- 8
 elif page == PAGES[8]:
     st.title("8 Time series")
-    question("How does daily order volume change over time, and can the next four weeks be forecast?")
+    question("How does daily order volume change over time?")
     t = R["ts"]
     st.subheader("Orders per week (trend)")
     w = t["weekly"]
@@ -419,30 +419,7 @@ elif page == PAGES[8]:
     show(fig, height=320)
     st.caption(f"Busiest single day: {t['peak'][0]} with {t['peak'][1]:,.0f} orders (Black Friday).")
 
-    left, right = st.columns(2)
-    with left:
-        st.subheader("Weekly seasonality")
-        days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
-        show(bar(days, t["dow"], "Day of week", "Mean orders per day", text=[f"{v:.0f}" for v in t["dow"]]), height=340)
-        m1, m2 = st.columns(2)
-        m1.metric("Trend strength", f"{t['strength_trend']:.2f}")
-        m2.metric("Seasonal strength", f"{t['strength_season']:.2f}")
-        st.caption("From an STL decomposition with a 7-day period. 0 = none, 1 = very strong.")
-    with right:
-        st.subheader("28-day forecast against actual")
-        te = t["test"]
-        fig = go.Figure()
-        fig.add_trace(go.Scatter(x=te["dates"], y=te["actual"], mode="lines+markers", name="Actual",
-                                 line=dict(color=BLUE, width=2)))
-        fig.add_trace(go.Scatter(x=te["dates"], y=te["fc"], mode="lines+markers", name="Holt-Winters forecast",
-                                 line=dict(color=ORANGE, width=2, dash="dash"), marker=dict(symbol="diamond")))
-        fig.update_layout(xaxis_title="Date", yaxis_title="Orders per day", hovermode="x unified")
-        fig.update_yaxes(rangemode="tozero")
-        show(fig, height=340)
-        st.dataframe(pd.DataFrame({
-            "MAE (orders)": [t[k]["mae"] for k in ("hw", "naive", "avg")],
-            "MAPE (%)": [t[k]["mape"] for k in ("hw", "naive", "avg")],
-            "RMSE (orders)": [t[k]["rmse"] for k in ("hw", "naive", "avg")],
-        }, index=["Holt-Winters", "Repeat last week", "Last 28-day average"]).style.format("{:.1f}"))
-    conclusion(f"Orders grow strongly through 2017 and dip at weekends. Holt-Winters forecasts the last 28 days "
-               f"with {t['hw']['mape']:.1f}% error, about half the error of the two simple baselines.")
+    st.subheader("Weekly seasonality")
+    days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+    show(bar(days, t["dow"], "Day of week", "Mean orders per day", text=[f"{v:.0f}" for v in t["dow"]]), height=340)
+    conclusion("Orders grow strongly through 2017, with a clear weekly pattern: weekdays are busier than weekends.")
